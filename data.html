@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Recovery Terminal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1e1e1e;
+            color: #cccccc;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.4;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .terminal {
+            background-color: #0c0c0c;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 20px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terminal-header {
+            color: #00ff00;
+            margin-bottom: 15px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .output-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 500px;
+            margin-bottom: 20px;
+            padding-right: 10px;
+        }
+
+        .output {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* Custom scrollbar */
+        .output-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .output-container::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 4px;
+        }
+
+        .output-container::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+
+        .output-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .progress-section {
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            display: inline-block;
+            background-color: #000;
+            border: 1px solid #666;
+            padding: 2px;
+            margin: 5px 0;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .progress-fill {
+            background-color: #00ff00;
+            height: 10px;
+            width: 0%;
+            transition: width 0.3s ease;
+            display: block;
+        }
+
+        .progress-text {
+            display: inline-block;
+            margin-left: 10px;
+            color: #00ff00;
+        }
+
+        .stage-info {
+            color: #ffff00;
+            margin: 10px 0;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            margin: 5px 0;
+        }
+
+        .success-message {
+            color: #51cf66;
+            margin: 5px 0;
+        }
+
+        .info-message {
+            color: #74c0fc;
+            margin: 5px 0;
+        }
+
+        .warning-message {
+            color: #ffd43b;
+            margin: 5px 0;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        button {
+            background-color: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 3px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #1177bb;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background-color: #333;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .drive-selector {
+            margin: 10px 0;
+            flex-shrink: 0;
+			display:hidden;
+        }
+
+        select {
+            background-color: #2d2d2d;
+            color: #ccc;
+            border: 1px solid #666;
+            padding: 5px 10px;
+            font-family: inherit;
+            border-radius: 3px;
+            margin-left: 10px;
+        }
+
+        .blink {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 16px;
+            background-color: #00ff00;
+            animation: blink 1s infinite;
+            vertical-align: text-bottom;
+            margin-left: 2px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 4px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-label {
+            color: #888;
+        }
+
+        .stat-value {
+            color: #00ff00;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="terminal">
+        <div class="terminal-header">
+            Data Recovery Terminal [Version 10.0.19045.3693]<br>
+            (c) U1 Corporation. All rights reserved.
+        </div>
+        
+        <div class="output-container" id="outputContainer">
+            <div class="output" id="output">
+Hex:// Whatsapp Receiver<span class="cursor"></span>
+            </div>
+        </div>
+
+        <div class="drive-selector">
+            <label for="driveSelect">Select Server:</label>
+            <select id="driveSelect">
+                <option value="C:">U1_Data1_North:</option>
+                <option value="D:">U1_Data_South:</option>
+                <option value="E:">U1_Data_East:</option>
+                <option value="F:">U1_Data_West:</option>
+            </select>
+        </div>
+
+        <div class="controls">
+            <button id="startBtn" onclick="startChkdsk()">Start Recover</button>
+            <button id="stopBtn" onclick="stopChkdsk()" disabled>Stop</button>
+            <button id="clearBtn" onclick="clearOutput()">Clear</button>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let currentStage = 0;
+        let progressInterval;
+        let outputInterval;
+        let currentProgress = 0;
+
+        const stages = [
+            {
+                name: "Stage 1: Examining basic file system structure",
+                duration: 8000,
+                messages: [
+                    "  0 percent completed.",
+                    "  5 percent completed. (0 of 0 bytes processed)",
+                    " 10 percent completed. (1,234,567 bytes processed)",
+                    " 25 percent completed. (3,456,789 bytes processed)",
+                    " 40 percent completed. (5,678,901 bytes processed)",
+                    " 60 percent completed. (8,901,234 bytes processed)",
+                    " 80 percent completed. (12,345,678 bytes processed)",
+                    "100 percent completed."
+                ]
+            },
+            {
+                name: "Stage 2: Examining file name linkage",
+                duration: 10000,
+                messages: [
+                    "  0 percent completed.",
+                    " 15 percent completed. (2,345 files processed)",
+                    " 30 percent completed. (5,678 files processed)",
+                    " 45 percent completed. (8,901 files processed)",
+                    " 65 percent completed. (12,345 files processed)",
+                    " 85 percent completed. (15,678 files processed)",
+                    "100 percent completed."
+                ]
+            },
+            {
+                name: "Stage 3: Examining +91 99290 79670 descriptors",
+                duration: 6000,
+                messages: [
+                    "  0 percent completed.",
+                    " 20 percent completed. (1,234 security descriptors processed)",
+                    " 50 percent completed. (3,456 security descriptors processed)",
+                    " 75 percent completed. (5,678 security descriptors processed)",
+                    "100 percent completed."
+                ]
+            },
+            {
+                name: "Stage 4: Examining +91 81188 92678 descriptors",
+                duration: 12000,
+                messages: [
+                    "  0 percent completed.",
+                    " 10 percent completed. (1,234,567,890 bytes scanned)",
+                    " 25 percent completed. (3,456,789,012 bytes scanned)",
+                    " 40 percent completed. (5,678,901,234 bytes scanned)",
+                    " 60 percent completed. (8,901,234,567 bytes scanned)",
+                    " 80 percent completed. (12,345,678,901 bytes scanned)",
+                    "100 percent completed."
+                ]
+            },
+            {
+                name: "Stage 5: Looking for Both +91 99290 79670 + +91 81188 92678",
+                duration: 8000,
+                messages: [
+                    "  0 percent completed.",
+                    " 20 percent completed. (5,678,901 free space bytes processed)",
+                    " 45 percent completed. (12,345,678 free space bytes processed)",
+                    " 70 percent completed. (20,123,456 free space bytes processed)",
+                    "100 percent completed."
+                ]
+            }
+        ];
+
+        const errors = [
+            "Correcting errors in the master file table (MFT) mirror.",
+            "Correcting errors in the Volume Bitmap.",
+            "Windows has made corrections to the file system.",
+            "Deleting corrupt attribute record (128, \"$I30\") from file record segment 3264587.",
+            "Recovering orphaned file \\Windows\\System32\\config\\TEMP.LOG to file 3264587."
+        ];
+
+        const warnings = [
+            "Warning! F parameter not specified.",
+            "Running CHKDSK in read-only mode.",
+            "Found 1 large file records processed.",
+            "Found 2 bad file records processed.",
+            "Completed1."
+        ];
+
+        function scrollToBottom() {
+            const container = document.getElementById('outputContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addOutput(text, className = '') {
+            const output = document.getElementById('output');
+            const span = document.createElement('span');
+            if (className) {
+                span.className = className;
+            }
+            span.textContent = text + '\n';
+            output.appendChild(span);
+            scrollToBottom();
+        }
+
+        function clearOutput() {
+            const output = document.getElementById('output');
+            output.innerHTML = 'C:\\Windows\\System32><span class="cursor"></span>';
+            scrollToBottom();
+        }
+
+        function startChkdsk() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            currentStage = 0;
+            currentProgress = 0;
+            
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('driveSelect').disabled = true;
+            
+            const drive = document.getElementById('driveSelect').value;
+            
+            addOutput(`C:\\Windows\\System32>chkdsk ${drive} /f /r`);
+            addOutput('');
+            addOutput('The type of the file system is NTFS.', 'info-message');
+            addOutput('Volume label is Windows.', 'info-message');
+            addOutput('');
+            
+            // Randomly decide if we need to dismount
+            if (Math.random() > 0.5) {
+                addOutput('Chkdsk cannot run because the volume is in use by another', 'warning-message');
+                addOutput('process. Would you like to schedule this volume to be', 'warning-message');
+                addOutput('checked the next time the system restarts? (Y/N)', 'warning-message');
+                addOutput('');
+                addOutput('Forcing dismount...', 'warning-message');
+                addOutput('Volume dismounted. All opened handles to this volume are now invalid.', 'warning-message');
+                addOutput('');
+            }
+            
+            addOutput('Data Recover successfully file found .', 'success-message');
+            addOutput('');
+            
+            runStage();
+        }
+
+        function runStage() {
+            if (!isRunning || currentStage >= stages.length) {
+                completeChkdsk();
+                return;
+            }
+            
+            const stage = stages[currentStage];
+            addOutput(stage.name, 'stage-info');
+            
+            // Create progress bar
+            const progressSection = document.createElement('div');
+            progressSection.className = 'progress-section';
+            progressSection.innerHTML = `
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-${currentStage}"></div>
+                </div>
+                <span class="progress-text" id="progress-text-${currentStage}">0%</span>
+            `;
+            document.getElementById('output').appendChild(progressSection);
+            scrollToBottom();
+            
+            let messageIndex = 0;
+            const messageInterval = setInterval(() => {
+                if (!isRunning) {
+                    clearInterval(messageInterval);
+                    return;
+                }
+                
+                if (messageIndex < stage.messages.length) {
+                    addOutput(stage.messages[messageIndex]);
+                    messageIndex++;
+                }
+            }, stage.duration / stage.messages.length);
+            
+            // Animate progress bar
+            const progressFill = document.getElementById(`progress-${currentStage}`);
+            const progressText = document.getElementById(`progress-text-${currentStage}`);
+            let progress = 0;
+            
+            progressInterval = setInterval(() => {
+                if (!isRunning) {
+                    clearInterval(progressInterval);
+                    clearInterval(messageInterval);
+                    return;
+                }
+                
+                progress += 100 / (stage.duration / 100);
+                if (progress > 100) progress = 100;
+                
+                progressFill.style.width = progress + '%';
+                progressText.textContent = Math.round(progress) + '%';
+                
+                // Scroll to bottom during progress updates
+                scrollToBottom();
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    clearInterval(messageInterval);
+                    
+                    // Add random errors/warnings
+                    if (Math.random() > 0.7) {
+                        const randomError = errors[Math.floor(Math.random() * errors.length)];
+                        addOutput(randomError, 'error-message');
+                    }
+                    
+                    if (Math.random() > 0.8) {
+                        const randomWarning = warnings[Math.floor(Math.random() * warnings.length)];
+                        addOutput(randomWarning, 'warning-message');
+                    }
+                    
+                    addOutput('');
+                    currentStage++;
+                    setTimeout(runStage, 1000);
+                }
+            }, 100);
+        }
+
+        function completeChkdsk() {
+            isRunning = false;
+            
+            addOutput('Whatsapp Data Recover successfully .', 'success-message');
+            addOutput('');
+            addOutput('No further action is required.', 'success-message');
+            addOutput('');
+            
+            // Add final statistics
+            const stats = document.createElement('div');
+            stats.className = 'stats';
+            stats.innerHTML = `
+                <div class="stat-item">
+                    <span class="stat-label">Data Found 3 MB:</span>
+                    <span class="stat-value">${(Math.random() * 200 + 100).toFixed(0)} GB</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">KB in total files:</span>
+                    <span class="stat-value">${(Math.random() * 200000 + 100000).toFixed(0)} KB</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">KB in bad sectors:</span>
+                    <span class="stat-value">0 KB</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Available Data 4 GB:</span>
+                    <span class="stat-value">${(Math.random() * 100 + 50).toFixed(0)} GB</span>
+                </div>
+            `;
+            document.getElementById('output').appendChild(stats);
+            scrollToBottom();
+            
+            addOutput('');
+            addOutput('C:\\Windows\\System32><span class="cursor"></span>');
+            
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('driveSelect').disabled = false;
+        }
+
+        function stopChkdsk() {
+            isRunning = false;
+            if (progressInterval) clearInterval(progressInterval);
+            if (outputInterval) clearInterval(outputInterval);
+            
+            addOutput('');
+            addOutput('CHKDSK cancelled by user.', 'error-message');
+            addOutput('');
+            addOutput('C:\\Windows\\System32><span class="cursor"></span>');
+            
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('driveSelect').disabled = false;
+        }
+    </script>
+</body>
+</html>
